@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodieBox — Order Fresh Food</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════
+   TOKENS
+══════════════════════════════════ */
+:root {
+  --orange:   #F26419;
+  --orange-lt:#FFF1E8;
+  --yellow:   #F9C74F;
+  --green:    #4CAF78;
+  --dark:     #1C1410;
+  --brown:    #3D2B1F;
+  --cream:    #FDF8F3;
+  --warm-gray:#8C7B72;
+  --card-bg:  #FFFFFF;
+  --border:   rgba(60,40,25,.09);
+  --shadow:   0 4px 24px rgba(60,30,10,.10);
+  --shadow-lg:0 12px 48px rgba(60,30,10,.15);
+}
+
+/* ══════════════════════════════════
+   RESET & BASE
+══════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--cream);
+  color:var(--dark);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+button{cursor:pointer;font-family:'Syne',sans-serif;border:none;background:none}
+
+/* ══════════════════════════════════
+   HEADER
+══════════════════════════════════ */
+header{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2rem;
+  background:rgba(253,248,243,.92);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-size:1.4rem;font-weight:800;
+  color:var(--dark);letter-spacing:-.02em;
+}
+.logo span{color:var(--orange)}
+
+.nav-links{display:flex;gap:1.8rem}
+.nav-links a{
+  font-size:.82rem;font-weight:600;
+  color:var(--warm-gray);text-decoration:none;
+  letter-spacing:.05em;text-transform:uppercase;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--orange)}
+
+.cart-btn{
+  position:relative;
+  display:flex;align-items:center;gap:.55rem;
+  background:var(--orange);color:#fff;
+  padding:.6rem 1.3rem;border-radius:50px;
+  font-size:.82rem;font-weight:700;
+  letter-spacing:.04em;
+  transition:background .2s, transform .15s;
+  box-shadow:0 4px 16px rgba(242,100,25,.35);
+}
+.cart-btn:hover{background:#d9550f;transform:scale(1.04)}
+.cart-badge{
+  position:absolute;top:-.4rem;right:-.4rem;
+  background:var(--yellow);color:var(--dark);
+  width:20px;height:20px;border-radius:50%;
+  font-size:.65rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  display:none;
+}
+.cart-badge.show{display:flex}
+
+/* ══════════════════════════════════
+   HERO BANNER
+══════════════════════════════════ */
+.hero{
+  background:linear-gradient(120deg,#1C1410 55%,#2E1A0E 100%);
+  padding:3.5rem 2rem 3rem;
+  display:grid;grid-template-columns:1fr auto;
+  gap:2rem;align-items:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,100,25,.22) 0%,transparent 70%);
+  right:-80px;top:-80px;
+}
+.hero-label{
+  font-size:.72rem;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--orange);
+  margin-bottom:.8rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.hero-label::before{
+  content:'';display:block;width:24px;height:2px;
+  background:var(--orange);border-radius:2px;
+}
+.hero h1{
+  font-family:'Lora',serif;
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:600;font-style:italic;
+  color:#fff;line-height:1.15;
+  margin-bottom:.9rem;
+}
+.hero h1 em{color:var(--yellow);font-style:normal}
+.hero p{
+  font-size:.9rem;font-weight:400;
+  color:rgba(255,255,255,.6);line-height:1.7;
+  max-width:380px;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn-primary{
+  background:var(--orange);color:#fff;
+  padding:.75rem 1.6rem;border-radius:50px;
+  font-size:.82rem;font-weight:700;
+  letter-spacing:.04em;
+  box-shadow:0 4px 20px rgba(242,100,25,.4);
+  transition:background .2s,transform .15s;
+}
+.btn-primary:hover{background:#d9550f;transform:scale(1.04)}
+.btn-outline{
+  border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);
+  padding:.75rem 1.6rem;border-radius:50px;
+  font-size:.82rem;font-weight:600;
+  transition:border-color .2s,color .2s;
+}
+.btn-outline:hover{border-color:rgba(255,255,255,.6);color:#fff}
+
+.hero-emoji{
+  font-size:6rem;
+  animation:heroFloat 3.5s ease-in-out infinite;
+  filter:drop-shadow(0 16px 32px rgba(0,0,0,.45));
+  position:relative;z-index:1;
+}
+@keyframes heroFloat{
+  0%,100%{transform:translateY(0) rotate(-4deg)}
+  50%{transform:translateY(-14px) rotate(4deg)}
+}
+
+/* ══════════════════════════════════
+   OFFERS STRIP
+══════════════════════════════════ */
+.offers-strip{
+  background:var(--orange);
+  display:flex;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.offers-strip::-webkit-scrollbar{display:none}
+.offer-tag{
+  flex-shrink:0;
+  padding:.65rem 1.4rem;
+  font-size:.76rem;font-weight:700;
+  color:rgba(255,255,255,.85);
+  border-right:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;letter-spacing:.04em;
+}
+.offer-tag strong{color:#fff}
+
+/* ══════════════════════════════════
+   SECTION LAYOUT
+══════════════════════════════════ */
+.section{padding:2.8rem 2rem}
+.section-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:1.8rem;
+}
+.section-title{
+  font-family:'Lora',serif;
+  font-size:1.7rem;font-weight:600;font-style:italic;
+  color:var(--brown);
+}
+.section-title span{color:var(--orange);font-style:normal}
+.view-all{
+  font-size:.76rem;font-weight:700;
+  color:var(--orange);letter-spacing:.06em;
+  text-transform:uppercase;text-decoration:none;
+  border-bottom:1.5px solid var(--orange-lt);
+  padding-bottom:2px;
+  transition:border-color .2s;
+}
+.view-all:hover{border-color:var(--orange)}
+
+/* ══════════════════════════════════
+   CATEGORY PILLS
+══════════════════════════════════ */
+.cats{
+  display:flex;gap:.7rem;
+  overflow-x:auto;scrollbar-width:none;
+  margin-bottom:2rem;padding-bottom:.2rem;
+}
+.cats::-webkit-scrollbar{display:none}
+.cat-pill{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:.5rem;
+  padding:.5rem 1.1rem;
+  border-radius:50px;
+  border:1.5px solid var(--border);
+  background:var(--card-bg);
+  font-size:.8rem;font-weight:700;
+  color:var(--warm-gray);
+  transition:all .2s;
+}
+.cat-pill:hover,.cat-pill.active{
+  background:var(--orange);
+  border-color:var(--orange);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(242,100,25,.3);
+}
+.cat-pill .ci{font-size:1.1rem}
+
+/* ══════════════════════════════════
+   FOOD CARDS GRID
+══════════════════════════════════ */
+.food-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:1.4rem;
+}
+.food-card{
+  background:var(--card-bg);
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  overflow:hidden;
+  transition:transform .25s,box-shadow .25s;
+  display:flex;flex-direction:column;
+}
+.food-card:hover{
+  transform:translateY(-5px);
+  box-shadow:var(--shadow-lg);
+  border-color:transparent;
+}
+
+.card-img{
+  height:160px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;
+  position:relative;
+  transition:transform .35s ease;
+}
+.food-card:hover .card-img{transform:scale(1.04)}
+.bg-peach {background:linear-gradient(135deg,#FFF1E8,#FFE0C8)}
+.bg-yellow{background:linear-gradient(135deg,#FFFBEC,#FFF0C0)}
+.bg-green {background:linear-gradient(135deg,#EDFAF3,#D4F2E4)}
+.bg-pink  {background:linear-gradient(135deg,#FFF0F4,#FFD9E6)}
+.bg-blue  {background:linear-gradient(135deg,#EFF6FF,#DBEAFE)}
+.bg-lavender{background:linear-gradient(135deg,#F5F0FF,#E9D5FF)}
+
+.card-ribbon{
+  position:absolute;top:.8rem;left:0;
+  background:var(--orange);color:#fff;
+  font-size:.62rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.26rem .75rem;
+  border-radius:0 4px 4px 0;
+}
+.card-ribbon.veg{background:var(--green)}
+.card-ribbon.new{background:#8B5CF6}
+
+.card-body{padding:1rem 1.1rem 1.2rem;flex:1;display:flex;flex-direction:column}
+.card-cat{
+  font-size:.65rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:.3rem;
+}
+.card-name{
+  font-family:'Lora',serif;
+  font-size:1.05rem;font-weight:600;
+  color:var(--dark);line-height:1.25;margin-bottom:.4rem;
+}
+.card-desc{
+  font-size:.78rem;line-height:1.6;
+  color:var(--warm-gray);margin-bottom:.85rem;flex:1;
+}
+.card-meta{
+  display:flex;gap:1rem;margin-bottom:.9rem;
+}
+.meta-tag{
+  font-size:.72rem;font-weight:600;
+  color:var(--warm-gray);
+  display:flex;align-items:center;gap:.25rem;
+}
+.card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:.8rem;
+  border-top:1px solid var(--border);
+}
+.card-price{
+  font-family:'Lora',serif;
+  font-size:1.3rem;font-weight:600;
+  color:var(--dark);
+}
+.card-price sub{font-size:.65rem;opacity:.55;vertical-align:baseline;font-family:'Syne',sans-serif}
+
+.add-btn{
+  width:36px;height:36px;
+  background:var(--orange);color:#fff;
+  border-radius:50%;
+  font-size:1.3rem;font-weight:300;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .2s;
+  box-shadow:0 4px 12px rgba(242,100,25,.35);
+}
+.add-btn:hover{background:#d9550f;transform:scale(1.15) rotate(90deg)}
+.add-btn.added{background:var(--green);transform:scale(1.1)}
+
+/* ══════════════════════════════════
+   RATING STARS
+══════════════════════════════════ */
+.stars{color:#F9C74F;font-size:.78rem;letter-spacing:.05rem}
+
+/* ══════════════════════════════════
+   CART SIDEBAR
+══════════════════════════════════ */
+.cart-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(28,20,16,.5);
+  backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+}
+.cart-overlay.open{opacity:1;pointer-events:all}
+
+.cart-panel{
+  position:fixed;top:0;right:0;bottom:0;
+  width:360px;max-width:100%;
+  background:#fff;z-index:201;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:-8px 0 48px rgba(0,0,0,.12);
+}
+.cart-panel.open{transform:translateX(0)}
+
+.cart-head{
+  padding:1.5rem 1.4rem 1.2rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cart-title{
+  font-family:'Lora',serif;
+  font-size:1.3rem;font-weight:600;font-style:italic;
+  color:var(--dark);
+}
+.close-btn{
+  width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--warm-gray);
+  transition:all .2s;
+}
+.close-btn:hover{background:var(--dark);color:#fff;border-color:var(--dark)}
+
+.cart-body{flex:1;overflow-y:auto;padding:1rem 1.4rem}
+.cart-empty{
+  display:flex;flex-direction:column;align-items:center;
+  padding:3rem 1rem;gap:.8rem;
+}
+.empty-icon{font-size:3.5rem}
+.empty-text{font-size:.88rem;font-weight:600;color:var(--warm-gray);text-align:center}
+
+.cart-item{
+  display:grid;grid-template-columns:48px 1fr auto;
+  gap:.8rem;padding:1rem 0;
+  border-bottom:1px solid var(--border);
+  align-items:center;
+}
+.ci-emoji{font-size:2.2rem;text-align:center}
+.ci-name{
+  font-family:'Lora',serif;
+  font-size:.95rem;font-weight:600;
+  color:var(--dark);margin-bottom:.15rem;
+}
+.ci-price{font-size:.82rem;color:var(--orange);font-weight:700}
+.qty-wrap{display:flex;align-items:center;gap:.55rem}
+.qty-btn{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--cream);border:1.5px solid var(--border);
+  font-size:.9rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;color:var(--dark);
+}
+.qty-btn:hover{background:var(--orange);color:#fff;border-color:var(--orange)}
+.qty-num{font-size:.9rem;font-weight:700;color:var(--dark);min-width:18px;text-align:center}
+
+.cart-foot{
+  padding:1.2rem 1.4rem 1.6rem;
+  border-top:1px solid var(--border);
+}
+.fee-row{
+  display:flex;justify-content:space-between;
+  font-size:.82rem;color:var(--warm-gray);
+  margin-bottom:.4rem;
+}
+.total-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin:.9rem 0 1.2rem;
+  padding-top:.8rem;border-top:1.5px dashed var(--border);
+}
+.total-label{
+  font-family:'Lora',serif;
+  font-size:1rem;font-weight:600;font-style:italic;
+  color:var(--dark);
+}
+.total-amount{
+  font-family:'Lora',serif;
+  font-size:1.6rem;font-weight:600;
+  color:var(--dark);
+}
+.checkout-btn{
+  width:100%;background:var(--orange);color:#fff;
+  padding:1rem;border-radius:50px;
+  font-size:.88rem;font-weight:700;
+  letter-spacing:.04em;
+  box-shadow:0 4px 20px rgba(242,100,25,.4);
+  transition:background .2s,transform .15s;
+}
+.checkout-btn:hover{background:#d9550f;transform:scale(1.02)}
+.checkout-btn:disabled{background:#ccc;box-shadow:none;transform:none;cursor:not-allowed}
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--dark);color:#fff;
+  padding:.75rem 1.5rem;border-radius:50px;
+  font-size:.82rem;font-weight:600;
+  z-index:300;white-space:nowrap;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;gap:.5rem;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ══════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════ */
+.how-section{
+  background:var(--dark);
+  padding:3rem 2rem;
+}
+.how-section .section-title{color:#fff}
+.how-section .section-title span{color:var(--yellow)}
+.steps{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:1.2rem;margin-top:1.8rem;
+}
+.step{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;
+  padding:1.4rem 1.2rem;
+  text-align:center;
+  transition:background .2s;
+}
+.step:hover{background:rgba(255,255,255,.09)}
+.step-num{
+  font-size:2rem;font-weight:800;
+  color:rgba(255,255,255,.1);
+  line-height:1;margin-bottom:.5rem;
+}
+.step-icon{font-size:2rem;margin-bottom:.6rem}
+.step-title{
+  font-size:.9rem;font-weight:700;
+  color:#fff;margin-bottom:.3rem;
+}
+.step-desc{
+  font-size:.76rem;line-height:1.6;
+  color:rgba(255,255,255,.45);
+}
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+footer{
+  background:var(--brown);
+  padding:2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{
+  font-size:1.2rem;font-weight:800;
+  color:#fff;letter-spacing:-.02em;
+}
+.footer-logo span{color:var(--orange)}
+footer p{font-size:.76rem;color:rgba(255,255,255,.4);font-weight:600}
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media(max-width:680px){
+  header{padding:.85rem 1.2rem}
+  .nav-links{display:none}
+  .hero{grid-template-columns:1fr;padding:2.5rem 1.2rem}
+  .hero-emoji{display:none}
+  .section{padding:2rem 1.2rem}
+  .food-grid{grid-template-columns:1fr 1fr}
+  .cart-panel{width:100%}
+  footer{flex-direction:column;text-align:center}
+}
+@media(max-width:400px){
+  .food-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">Foodie<span>Box</span></div>
+  <nav class="nav-links">
+    <a href="#menu">Menu</a>
+    <a href="#how">How it works</a>
+    <a href="#">Track Order</a>
+  </nav>
+  <button class="cart-btn" onclick="openCart()">
+    🛒 Cart
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div>
+    <div class="hero-label">Free delivery above ₹399</div>
+    <h1>Delicious food,<br><em>delivered</em> <span style="color:var(--yellow)">fast.</span></h1>
+    <p>From your favourite local kitchens to your doorstep — hot, fresh, and on time, every single time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Order Now</button>
+      <button class="btn-outline">View Offers</button>
+    </div>
+  </div>
+  <div class="hero-emoji">🍜</div>
+</section>
+
+<!-- ══ OFFERS STRIP ══ -->
+<div class="offers-strip">
+  <div class="offer-tag">🎉 Use <strong>FIRST50</strong> — 50% off first order</div>
+  <div class="offer-tag">⚡ <strong>Express</strong> delivery in 25 mins</div>
+  <div class="offer-tag">🌱 <strong>Free</strong> dessert on orders above ₹599</div>
+  <div class="offer-tag">🔥 <strong>Tuesday Special</strong> — Flat ₹80 off on pizzas</div>
+  <div class="offer-tag">🎂 Birthday treat — <strong>Free drink</strong></div>
+</div>
+
+<!-- ══ MENU SECTION ══ -->
+<section class="section" id="menu">
+  <div class="section-header">
+    <h2 class="section-title">Our <span>Menu</span></h2>
+    <a href="#" class="view-all">View All →</a>
+  </div>
+
+  <!-- Category pills -->
+  <div class="cats" id="catPills">
+    <button class="cat-pill active" onclick="filterCat('all',this)"><span class="ci">🍽️</span> All</button>
+    <button class="cat-pill" onclick="filterCat('pizza',this)"><span class="ci">🍕</span> Pizza</button>
+    <button class="cat-pill" onclick="filterCat('burger',this)"><span class="ci">🍔</span> Burgers</button>
+    <button class="cat-pill" onclick="filterCat('asian',this)"><span class="ci">🍜</span> Asian</button>
+    <button class="cat-pill" onclick="filterCat('healthy',this)"><span class="ci">🥗</span> Healthy</button>
+    <button class="cat-pill" onclick="filterCat('indian',this)"><span class="ci">🍛</span> Indian</button>
+    <button class="cat-pill" onclick="filterCat('dessert',this)"><span class="ci">🍰</span> Desserts</button>
+  </div>
+
+  <!-- Food cards grid -->
+  <div class="food-grid" id="foodGrid"></div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section class="how-section" id="how">
+  <div class="section-header">
+    <h2 class="section-title">How it <span>Works</span></h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📍</div>
+      <div class="step-title">Set Location</div>
+      <div class="step-desc">Enter your address and we'll show restaurants near you.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🛍️</div>
+      <div class="step-title">Browse & Pick</div>
+      <div class="step-desc">Explore the menu and add your favourites to the cart.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">💳</div>
+      <div class="step-title">Pay Securely</div>
+      <div class="step-desc">UPI, card, wallet — all payment methods accepted.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚀</div>
+      <div class="step-title">Fast Delivery</div>
+      <div class="step-desc">Track your order live. Delivered hot in ~28 minutes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">Foodie<span>Box</span></div>
+  <p>© 2026 FoodieBox · Made with ❤️ in India</p>
+  <p style="color:rgba(255,255,255,.3);font-size:.72rem">Privacy · Terms · Support</p>
+</footer>
+
+<!-- ══ CART SIDEBAR ══ -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <div class="cart-title">Your Order</div>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <div class="empty-text">Your cart is empty.<br>Add something delicious!</div>
+    </div>
+  </div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="fee-row"><span>Subtotal</span><span id="subtotalAmt">₹0</span></div>
+    <div class="fee-row"><span>Delivery fee</span><span>₹39</span></div>
+    <div class="fee-row"><span>Taxes (5%)</span><span id="taxAmt">₹0</span></div>
+    <div class="total-row">
+      <span class="total-label">Total</span>
+      <span class="total-amount" id="totalAmt">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="placeOrder()">Place Order 🎉</button>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ SCRIPT ══ -->
+<script>
+/* ── MENU DATA ── */
+const menu = [
+  {id:1, cat:'pizza',   emoji:'🍕', bg:'bg-peach',    ribbon:'Bestseller', ribbonClass:'',    name:'Margherita Classic',    cuisine:'Italian · Wood-fired',  desc:'San Marzano tomato, fior di latte, fresh basil, extra virgin olive oil.',          price:349, time:'22 min', rating:'4.9'},
+  {id:2, cat:'pizza',   emoji:'🍕', bg:'bg-yellow',   ribbon:'Spicy 🌶️',  ribbonClass:'',    name:'Pepperoni Blaze',       cuisine:'American · Pizza',      desc:'Double pepperoni, mozzarella, jalapeños, house chilli oil on crispy base.',       price:429, time:'22 min', rating:'4.7'},
+  {id:3, cat:'burger',  emoji:'🍔', bg:'bg-peach',    ribbon:'Trending',  ribbonClass:'',    name:'Double Smash Burger',   cuisine:'American · Smash',      desc:'Double Angus patty, aged cheddar, caramelised onions, secret house sauce.',       price:299, time:'15 min', rating:'4.8'},
+  {id:4, cat:'burger',  emoji:'🍔', bg:'bg-green',    ribbon:'Veg',       ribbonClass:'veg', name:'Garden Crunch Burger',  cuisine:'Vegetarian',            desc:'Crispy veggie patty, lettuce, tomato, sriracha mayo, pickles.',                   price:219, time:'14 min', rating:'4.5'},
+  {id:5, cat:'asian',   emoji:'🍜', bg:'bg-yellow',   ribbon:'Chef Pick', ribbonClass:'',    name:'Tonkotsu Ramen',        cuisine:'Japanese · Noodles',    desc:'18-hour pork broth, chashu pork, marinated egg, bamboo shoots, nori.',           price:499, time:'18 min', rating:'4.9'},
+  {id:6, cat:'asian',   emoji:'🌮', bg:'bg-peach',    ribbon:'New',       ribbonClass:'new', name:'Korean Chicken Tacos',  cuisine:'Fusion · Korean',       desc:'Gochujang chicken, kimchi slaw, sesame mayo in warm flour tortillas.',           price:349, time:'20 min', rating:'4.6'},
+  {id:7, cat:'healthy', emoji:'🥗', bg:'bg-green',    ribbon:'Vegan',     ribbonClass:'veg', name:'Quinoa Power Bowl',     cuisine:'Mediterranean · Bowl',  desc:'Tri-colour quinoa, roasted veggies, avocado, tahini lemon dressing.',            price:329, time:'12 min', rating:'4.6'},
+  {id:8, cat:'healthy', emoji:'🥙', bg:'bg-blue',     ribbon:'Healthy',   ribbonClass:'veg', name:'Falafel Wrap',          cuisine:'Middle Eastern',        desc:'Crispy falafel, hummus, tabbouleh, pickled onions in warm pita bread.',           price:249, time:'14 min', rating:'4.5'},
+  {id:9, cat:'indian',  emoji:'🍛', bg:'bg-peach',    ribbon:'Bestseller',ribbonClass:'',    name:'Dum Chicken Biryani',   cuisine:'Indian · Mughlai',      desc:'Slow-cooked chicken, saffron basmati, caramelised onion, raita, mirchi salan.',  price:389, time:'35 min', rating:'4.9'},
+  {id:10,cat:'indian',  emoji:'🫓', bg:'bg-yellow',   ribbon:'Veg',       ribbonClass:'veg', name:'Paneer Butter Masala',  cuisine:'Indian · North',        desc:'Creamy tomato gravy, soft paneer, kasuri methi, served with butter naan.',        price:279, time:'25 min', rating:'4.7'},
+  {id:11,cat:'dessert', emoji:'🍰', bg:'bg-lavender', ribbon:'Popular',   ribbonClass:'',    name:'Crème Brûlée',          cuisine:'French · Patisserie',   desc:'Madagascar vanilla custard, caramel crust, fresh seasonal berries.',              price:199, time:'8 min',  rating:'4.8'},
+  {id:12,cat:'dessert', emoji:'🍫', bg:'bg-pink',     ribbon:'Indulgent', ribbonClass:'',    name:'Molten Lava Cake',      cuisine:'Chocolate · Dessert',   desc:'Warm dark chocolate cake, liquid centre, served with vanilla bean ice cream.',    price:229, time:'10 min', rating:'4.9'},
+];
+
+/* ── CART STATE ── */
+let cart = {};
+
+/* ── RENDER CARDS ── */
+function renderCards(items) {
+  const grid = document.getElementById('foodGrid');
+  grid.innerHTML = '';
+  if (!items.length) {
+    grid.innerHTML = '<p style="color:var(--warm-gray);font-size:.9rem;padding:1rem">No items in this category yet.</p>';
+    return;
+  }
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'food-card';
+    card.innerHTML = `
+      <div class="card-img ${item.bg}">
+        <span class="card-ribbon ${item.ribbonClass}">${item.ribbon}</span>
+        ${item.emoji}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${item.cuisine}</div>
+        <div class="card-name">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-meta">
+          <span class="meta-tag">🕐 ${item.time}</span>
+          <span class="meta-tag stars">★</span>
+          <span class="meta-tag">${item.rating}</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price"><sub>₹</sub>${item.price}</div>
+          <button class="add-btn" id="addbtn-${item.id}" onclick="addToCart(${item.id})">+</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ── FILTER ── */
+function filterCat(cat, el) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'all' ? menu : menu.filter(m => m.cat === cat);
+  renderCards(filtered);
+}
+
+/* ── ADD TO CART ── */
+function addToCart(id) {
+  const item = menu.find(m => m.id === id);
+  if (!item) return;
+  cart[id] = cart[id] ? {...cart[id], qty: cart[id].qty + 1} : {...item, qty: 1};
+  updateCartBadge();
+  renderCartPanel();
+  showToast(`${item.emoji} ${item.name} added!`);
+
+  // animate btn
+  const btn = document.getElementById(`addbtn-${id}`);
+  if (btn) {
+    btn.textContent = '✓';
+    btn.classList.add('added');
+    setTimeout(() => { btn.textContent = '+'; btn.classList.remove('added'); }, 900);
+  }
+}
+
+/* ── QTY CONTROLS ── */
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateCartBadge();
+  renderCartPanel();
+}
+
+/* ── BADGE ── */
+function updateCartBadge() {
+  const total = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = total;
+  badge.classList.toggle('show', total > 0);
+}
+
+/* ── RENDER CART PANEL ── */
+function renderCartPanel() {
+  const body = document.getElementById('cartBody');
+  const foot = document.getElementById('cartFoot');
+  const items = Object.values(cart);
+
+  if (!items.length) {
+    body.innerHTML = `<div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <div class="empty-text">Your cart is empty.<br>Add something delicious!</div>
+    </div>`;
+    foot.style.display = 'none';
+    return;
+  }
+
+  body.innerHTML = items.map(item => `
+    <div class="cart-item">
+      <div class="ci-emoji">${item.emoji}</div>
+      <div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">₹${item.price} × ${item.qty}</div>
+      </div>
+      <div class="qty-wrap">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const tax      = Math.round(subtotal * 0.05);
+  const total    = subtotal + 39 + tax;
+
+  document.getElementById('subtotalAmt').textContent = '₹' + subtotal;
+  document.getElementById('taxAmt').textContent      = '₹' + tax;
+  document.getElementById('totalAmt').textContent    = '₹' + total;
+  foot.style.display = 'block';
+}
+
+/* ── OPEN / CLOSE CART ── */
+function openCart() {
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ── PLACE ORDER ── */
+function placeOrder() {
+  if (!Object.keys(cart).length) return;
+  closeCart();
+  cart = {};
+  updateCartBadge();
+  renderCartPanel();
+  showToast('🎉 Order placed! Estimated delivery: 28 mins');
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ── INIT ── */
+renderCards(menu);
+</script>
+</body>
+</html>
